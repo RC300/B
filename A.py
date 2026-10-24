@@ -40,7 +40,7 @@ class Network(torch.nn.Module):
     def __call__(self, IN):
         NI = cv2.resize(IN, (W1, 512), interpolation=cv2.INTER_CUBIC)
         TS = torch.from_numpy(NI).permute(2, 0, 1).float()
-        TR = self.model(TS) + 1
+        TR = self.model(TS) * 0.5 + 0.5.clamp(0, 1)
         TI = TR * 255
         NT = TI.permute(1, 2, 0).to(torch.uint8).numpy()
         NC = NT[0:NI.shape[0], 0:NI.shape[1]]
