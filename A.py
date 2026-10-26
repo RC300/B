@@ -60,7 +60,7 @@ GT = Network()
 GT.load_state_dict(torch.load(args.model + '1.lib'))
 with torch.inference_mode(): IA = GT(I0)
 M0 = cv2.inRange(IA, (0, 255, 0), (0, 255, 0))
-CG = cv2.findContours(M0, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+CG, _ = cv2.findContours(M0, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 M1 = sorted(k for k in (cv2.contourArea(CG) for GC in CG) if k > 30)
 M2 = cv2.bitwise_not(M1)
 I1 = cv2.bitwise_or(IA, IA, mask=M1) + cv2.bitwise_or(I0, I0, mask=M2)
