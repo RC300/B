@@ -86,7 +86,7 @@ LB = sorted(d for d in (cv2.minEnclosingCircle(BC) for BC in CB) if d[1] > 10)
 LV = sorted(e for e in (cv2.minEnclosingCircle(VC) for VC in CV) if e[1] > 10)
 RT = (math.ceil(LT[1][0][0]) - math.ceil(LT[0][0][0])) / 2
 RA = math.ceil(RT) / 3
-I3 = cv2.drawContours(IS, GM, -1, (0, 255, 0), -1)
+I3 = cv2.drawContours(IS.copy(), GM, -1, (0, 255, 0), -1)
 cv2.circle(I3, (math.ceil(LT[0][0][0]), math.ceil(LT[0][0][1])), math.ceil(RT), (0, 205, 0), -1)
 cv2.circle(I3, (math.ceil(LA[0][0][0]), math.ceil(LT[0][0][1])), math.ceil(RA), (255, 0, 0), -1)
 cv2.circle(I3, (math.ceil(LA[0][0][0]), math.ceil(LT[0][0][1])), math.ceil(RA / 4), (255, 255, 255), -1)
@@ -99,7 +99,8 @@ cv2.imwrite(args.output + 'X3.jpg', cv2.cvtColor(I3, cv2.COLOR_BGR2RGB))
 
 GT.load_state_dict(torch.load(args.model + '3.lib'))
 with torch.inference_mode(): ID = GT(I3)
-C4 = cv2.split(ID)
+IE = cv2.bitwise_or(ID, ID, mask=M1) + cv2.bitwise_or(IS, IS, mask=M2)
+C4 = cv2.split(IE)
 R4 = cv2.normalize(C4[0], None, SR[IV], SR[-IV], cv2.NORM_MINMAX)
 G4 = cv2.normalize(C4[1], None, SG[IV], SG[-IV], cv2.NORM_MINMAX)
 B4 = cv2.normalize(C4[2], None, SB[IV], SB[-IV], cv2.NORM_MINMAX)
