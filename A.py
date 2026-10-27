@@ -61,13 +61,13 @@ GT.load_state_dict(torch.load(args.model + '1.lib'))
 with torch.inference_mode(): IA = GT(I0)
 M0 = cv2.inRange(IA, (0, 255, 0), (0, 255, 0))
 CM = cv2.findContours(M0, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
-GM = [a for a in CM if cv2.contourArea(a) > 3000]
+GM = [a for a in CM if cv2.contourArea(a) > 4000]
 I1 = cv2.drawContours(I0.copy(), GM, -1, (0, 255, 0), -1)
 M1 = cv2.inRange(I1, (0, 255, 0), (0, 255, 0))
 M2 = cv2.bitwise_not(M1)
 cv2.imwrite(args.output + 'X1.jpg', cv2.cvtColor(I1, cv2.COLOR_BGR2RGB))
 
-IA = cv2.drawContours(IS.copy(), GM, -1, (0, 255, 0), -1)
+IA = cv2.bitwise_or(I1, I1, mask=M1) + cv2.bitwise_or(IS, IS, mask=M2)
 GT.load_state_dict(torch.load(args.model + '2.lib'))
 with torch.inference_mode(): IB = GT(IA)
 I2 = cv2.bitwise_or(IB, IB, mask=M1) + cv2.bitwise_or(I0, I0, mask=M2)
