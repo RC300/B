@@ -73,12 +73,11 @@ I2 = cv2.bitwise_or(IB, IB, mask=M1) + cv2.bitwise_or(I0, I0, mask=M2)
 cv2.imwrite(args.output + 'X2.jpg', cv2.cvtColor(I2, cv2.COLOR_BGR2RGB))
 
 P1 = cv2.inRange(I2, (0, 0, 0), (255, 0, 0))
-P2 = cv2.inRange(I2, (255, 0, 0), (255, 0, 0))
-P3 = cv2.inRange(I2, (255, 0, 255), (255, 0, 255))
-P4 = cv2.inRange(I2, (0, 0, 255), (0, 0, 255))
+P2 = cv2.inRange(I2, (255, 0, 255), (255, 0, 255))
+P3 = cv2.inRange(I2, (0, 0, 255), (0, 0, 255))
 CT = cv2.findContours(P1, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
-CB = cv2.findContours(P3, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
-CV = cv2.findContours(P4, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+CB = cv2.findContours(P2, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+CV = cv2.findContours(P3, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
 LT = sorted(b for b in (cv2.minEnclosingCircle(TC) for TC in CT) if b[1] > 30)
 LB = sorted(c for c in (cv2.minEnclosingCircle(BC) for BC in CB) if c[1] > 10)
 LV = sorted(d for d in (cv2.minEnclosingCircle(VC) for VC in CV) if d[1] > 10)
