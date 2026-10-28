@@ -9,6 +9,17 @@ args = parser.parse_args()
 I0 = cv2.cvtColor(cv2.imread(args.input), cv2.COLOR_BGR2RGB)
 W1 = math.ceil(I0.shape[1] / I0.shape[0] * 512)
 IV = I0.size // 30
+C0 = cv2.split(I0)
+SR = numpy.sort(C0[0], None)
+SG = numpy.sort(C0[1], None)
+SB = numpy.sort(C0[2], None)
+V1 = numpy.clip(C0[0], SR[IV], SR[-IV])
+V2 = numpy.clip(C0[1], SG[IV], SG[-IV])
+V3 = numpy.clip(C0[2], SB[IV], SB[-IV])
+R0 = cv2.normalize(V1, None, 0, 255, cv2.NORM_MINMAX)
+G0 = cv2.normalize(V2, None, 0, 255, cv2.NORM_MINMAX)
+B0 = cv2.normalize(V3, None, 0, 255, cv2.NORM_MINMAX)
+IS = cv2.merge((R0, G0, B0))
 
 class Network(torch.nn.Module):
 
@@ -61,39 +72,25 @@ with torch.inference_mode(): IB = GT(IA)
 I2 = cv2.bitwise_or(IB, IB, mask=M1) + cv2.bitwise_or(I0, I0, mask=M2)
 cv2.imwrite(args.output + 'X2.jpg', cv2.cvtColor(I2, cv2.COLOR_BGR2RGB))
 
-IX = cv2.drawContours(I0.copy(), GM, -1, (0, 0, 0), -1)
-C0 = cv2.split(IX)
-SR = numpy.sort(C0[0], None)
-SG = numpy.sort(C0[1], None)
-SB = numpy.sort(C0[2], None)
-V1 = numpy.clip(C0[0], SR[IV], SR[-IV])
-V2 = numpy.clip(C0[1], SG[IV], SG[-IV])
-V3 = numpy.clip(C0[2], SB[IV], SB[-IV])
-R0 = cv2.normalize(V1, None, 0, 255, cv2.NORM_MINMAX)
-G0 = cv2.normalize(V2, None, 0, 255, cv2.NORM_MINMAX)
-B0 = cv2.normalize(V3, None, 0, 255, cv2.NORM_MINMAX)
-IS = cv2.merge((R0, G0, B0))
-
 P1 = cv2.inRange(I2, (0, 0, 0), (255, 0, 0))
-P2 = cv2.inRange(I2, (255, 0, 0), (255, 0, 0))
-P3 = cv2.inRange(I2, (255, 0, 255), (255, 0, 255))
-P4 = cv2.inRange(I2, (0, 0, 255), (0, 0, 255))
+P2 = cv2.inRange(I2, (255, 0, 255), (255, 0, 255))
+P3 = cv2.inRange(I2, (0, 0, 255), (0, 0, 255))
 CT = cv2.findContours(P1, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
-CA = cv2.findContours(P2, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
-CB = cv2.findContours(P3, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
-CV = cv2.findContours(P4, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+CB = cv2.findContours(P2, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+CV = cv2.findContours(P3, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
 LT = sorted(b for b in (cv2.minEnclosingCircle(TC) for TC in CT) if b[1] > 30)
-LA = sorted(c for c in (cv2.minEnclosingCircle(AC) for AC in CA) if c[1] > 10)
-LB = sorted(d for d in (cv2.minEnclosingCircle(BC) for BC in CB) if d[1] > 10)
-LV = sorted(e for e in (cv2.minEnclosingCircle(VC) for VC in CV) if e[1] > 10)
-RT = (math.ceil(LT[1][0][0]) - math.ceil(LT[0][0][0])) / 2
-RA = math.ceil(RT) / 3
-cv2.circle(I1, (math.ceil(LT[0][0][0]), math.ceil(LT[0][0][1])), math.ceil(RT), (0, 205, 0), -1)
-cv2.circle(I1, (math.ceil(LA[0][0][0]), math.ceil(LT[0][0][1] + (RT / 4))), math.ceil(RA), (255, 0, 0), -1)
-cv2.circle(I1, (math.ceil(LA[0][0][0]), math.ceil(LT[0][0][1] + (RT / 4))), math.ceil(RA / 4), (255, 255, 255), -1)
-cv2.circle(I1, (math.ceil(LT[1][0][0]), math.ceil(LT[1][0][1])), math.ceil(RT), (0, 205, 0), -1)
-cv2.circle(I1, (math.ceil(LA[1][0][0]), math.ceil(LT[1][0][1] + (RT / 4))), math.ceil(RA), (255, 0, 0), -1)
-cv2.circle(I1, (math.ceil(LA[1][0][0]), math.ceil(LT[1][0][1] + (RT / 4))), math.ceil(RA / 4), (255, 255, 255), -1)
+LB = sorted(c for c in (cv2.minEnclosingCircle(BC) for BC in CB) if c[1] > 10)
+LV = sorted(d for d in (cv2.minEnclosingCircle(VC) for VC in CV) if d[1] > 10)
+RT = math.ceil((math.ceil(LT[1][0][0]) - math.ceil(LT[0][0][0])) / 2)
+RX = math.ceil(RT / 4)
+RA = math.ceil(RT / 3)
+RN = math.ceil(RA / 4)
+cv2.circle(I1, (math.ceil(LT[0][0][0]), math.ceil(LT[0][0][1])), RT, (0, 205, 0), -1)
+cv2.circle(I1, (math.ceil(LT[0][0][0] - RX), math.ceil(LT[0][0][1] + RX)), RA, (255, 0, 0), -1)
+cv2.circle(I1, (math.ceil(LT[0][0][0] - RX), math.ceil(LT[0][0][1] + RX)), RN, (255, 255, 255), -1)
+cv2.circle(I1, (math.ceil(LT[1][0][0]), math.ceil(LT[1][0][1])), RT, (0, 205, 0), -1)
+cv2.circle(I1, (math.ceil(LT[1][0][0] + RX), math.ceil(LT[1][0][1] + RX)), RA, (255, 0, 0), -1)
+cv2.circle(I1, (math.ceil(LT[1][0][0] + RX), math.ceil(LT[1][0][1] + RX)), RN, (255, 255, 255), -1)
 if LB: cv2.circle(I1, (math.ceil(LB[0][0][0]), math.ceil(LB[0][0][1])), math.ceil(LB[0][1]), (255, 0, 255), -1)
 if LV: cv2.circle(I1, (math.ceil(LV[0][0][0]), math.ceil(LV[0][0][1])), math.ceil(LV[0][1]), (0, 0, 255), -1)
 I3 = cv2.bitwise_or(I1, I1, mask=M1) + cv2.bitwise_or(IS, IS, mask=M2)
