@@ -35,12 +35,12 @@ class Network(torch.nn.Module):
         torch.nn.ConvTranspose2d(512, 256, 3, 2, 1, 1), torch.nn.InstanceNorm2d(256), torch.nn.ReLU(),
         torch.nn.ConvTranspose2d(256, 128, 3, 2, 1, 1), torch.nn.InstanceNorm2d(128), torch.nn.ReLU(),
         torch.nn.ConvTranspose2d(128, 64, 3, 2, 1, 1), torch.nn.InstanceNorm2d(64), torch.nn.ReLU(),
-        torch.nn.ReflectionPad2d(3), torch.nn.Conv2d(64, 3, 7), torch.nn.Tanh())
+        torch.nn.ReflectionPad2d(3), torch.nn.Conv2d(64, 3, 7))
 
     def __call__(self, IN):
         NI = cv2.resize(IN, (W1, 512), interpolation=cv2.INTER_CUBIC)
         TS = torch.from_numpy(NI).permute(2, 0, 1).float()
-        TR = self.model(TS) * 0.5 + 0.5
+        TR = self.model(TS).clamp(0.0, 1.0)
         TI = TR.mul(255).round().to(torch.uint8)
         NT = TI.permute(1, 2, 0).numpy()
         NC = NT[0:NI.shape[0], 0:NI.shape[1]]
@@ -57,7 +57,8 @@ class ResBlock(torch.nn.Module):
 
 GT = Network()
 
-IA = GT.load_state_dict(torch.load(args.model + '1.lib'))(I0)
+GT.load_state_dict(torch.load(args.model + '1.lib'))
+IA = GT(I0)
 M0 = cv2.inRange(IA, (0, 255, 0), (0, 255, 0))
 CM = cv2.findContours(M0, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
 GM = [a for a in CM if cv2.contourArea(a) > 5000]
@@ -66,7 +67,8 @@ M1 = cv2.inRange(I1, (0, 255, 0), (0, 255, 0))
 M2 = cv2.bitwise_not(M1)
 cv2.imwrite(args.output + 'X1.jpg', cv2.cvtColor(I1, cv2.COLOR_BGR2RGB))
 
-IB = GT.load_state_dict(torch.load(args.model + '2.lib'))(IA)
+GT.load_state_dict(torch.load(args.model + '2.lib'))
+IB = GT(IA)
 I2 = cv2.bitwise_or(IB, IB, mask=M1) + cv2.bitwise_or(I0, I0, mask=M2)
 cv2.imwrite(args.output + 'X2.jpg', cv2.cvtColor(I2, cv2.COLOR_BGR2RGB))
 
@@ -95,7 +97,8 @@ if LV: cv2.circle(I1, (math.ceil(LV[0][0][0]), math.ceil(LV[0][0][1])), math.cei
 I3 = cv2.bitwise_or(I1, I1, mask=M1) + cv2.bitwise_or(IS, IS, mask=M2)
 cv2.imwrite(args.output + 'X3.jpg', cv2.cvtColor(I3, cv2.COLOR_BGR2RGB))
 
-ID = GT.load_state_dict(torch.load(args.model + '3.lib'))(I3)
+GT.load_state_dict(torch.load(args.model + '3.lib'))
+ID = GT(I3)
 C4 = cv2.split(ID)
 R4 = cv2.normalize(C4[0], None, SR[IV], SR[-IV], cv2.NORM_MINMAX)
 G4 = cv2.normalize(C4[1], None, SG[IV], SG[-IV], cv2.NORM_MINMAX)
