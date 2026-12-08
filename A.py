@@ -41,7 +41,7 @@ class Network(torch.nn.Module):
         NI = cv2.resize(IN, (W1, 512), interpolation=cv2.INTER_CUBIC)
         TS = torch.from_numpy(NI).permute(2, 0, 1).float()
         TR = self.model(TS) * 0.5 + 0.5
-        TI = TR.round().mul(255).to(torch.uint8)
+        TI = TR.mul(255).round().to(torch.uint8)
         NT = TI.permute(1, 2, 0).numpy()
         NC = NT[0:NI.shape[0], 0:NI.shape[1]]
         return cv2.resize(NC, (I0.shape[1], I0.shape[0]), interpolation=cv2.INTER_CUBIC)
@@ -58,7 +58,7 @@ class ResBlock(torch.nn.Module):
 GT = Network()
 
 GT.load_state_dict(torch.load(args.model + '1.lib'))
-with torch.inference_mode(): IA = GT(I0)
+IA = GT(I0)
 M0 = cv2.inRange(IA, (0, 255, 0), (0, 255, 0))
 CM = cv2.findContours(M0, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
 GM = [a for a in CM if cv2.contourArea(a) > 5000]
@@ -68,7 +68,7 @@ M2 = cv2.bitwise_not(M1)
 cv2.imwrite(args.output + 'X1.jpg', cv2.cvtColor(I1, cv2.COLOR_BGR2RGB))
 
 GT.load_state_dict(torch.load(args.model + '2.lib'))
-with torch.inference_mode(): IB = GT(IA)
+IB = GT(IA)
 I2 = cv2.bitwise_or(IB, IB, mask=M1) + cv2.bitwise_or(I0, I0, mask=M2)
 cv2.imwrite(args.output + 'X2.jpg', cv2.cvtColor(I2, cv2.COLOR_BGR2RGB))
 
@@ -98,7 +98,7 @@ I3 = cv2.bitwise_or(I1, I1, mask=M1) + cv2.bitwise_or(IS, IS, mask=M2)
 cv2.imwrite(args.output + 'X3.jpg', cv2.cvtColor(I3, cv2.COLOR_BGR2RGB))
 
 GT.load_state_dict(torch.load(args.model + '3.lib'))
-with torch.inference_mode(): ID = GT(I3)
+ID = GT(I3)
 C4 = cv2.split(ID)
 R4 = cv2.normalize(C4[0], None, SR[IV], SR[-IV], cv2.NORM_MINMAX)
 G4 = cv2.normalize(C4[1], None, SG[IV], SG[-IV], cv2.NORM_MINMAX)
