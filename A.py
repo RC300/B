@@ -57,8 +57,7 @@ class ResBlock(torch.nn.Module):
 
 GT = Network()
 
-GT.load_state_dict(torch.load(args.model + '1.lib'))
-IA = GT(I0)
+IA = GT.load_state_dict(torch.load(args.model + '1.lib'))(I0)
 M0 = cv2.inRange(IA, (0, 255, 0), (0, 255, 0))
 CM = cv2.findContours(M0, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
 GM = [a for a in CM if cv2.contourArea(a) > 5000]
@@ -67,8 +66,7 @@ M1 = cv2.inRange(I1, (0, 255, 0), (0, 255, 0))
 M2 = cv2.bitwise_not(M1)
 cv2.imwrite(args.output + 'X1.jpg', cv2.cvtColor(I1, cv2.COLOR_BGR2RGB))
 
-GT.load_state_dict(torch.load(args.model + '2.lib'))
-IB = GT(IA)
+IB = GT.load_state_dict(torch.load(args.model + '2.lib'))(IA)
 I2 = cv2.bitwise_or(IB, IB, mask=M1) + cv2.bitwise_or(I0, I0, mask=M2)
 cv2.imwrite(args.output + 'X2.jpg', cv2.cvtColor(I2, cv2.COLOR_BGR2RGB))
 
@@ -97,8 +95,7 @@ if LV: cv2.circle(I1, (math.ceil(LV[0][0][0]), math.ceil(LV[0][0][1])), math.cei
 I3 = cv2.bitwise_or(I1, I1, mask=M1) + cv2.bitwise_or(IS, IS, mask=M2)
 cv2.imwrite(args.output + 'X3.jpg', cv2.cvtColor(I3, cv2.COLOR_BGR2RGB))
 
-GT.load_state_dict(torch.load(args.model + '3.lib'))
-ID = GT(I3)
+ID = GT.load_state_dict(torch.load(args.model + '3.lib'))(I3)
 C4 = cv2.split(ID)
 R4 = cv2.normalize(C4[0], None, SR[IV], SR[-IV], cv2.NORM_MINMAX)
 G4 = cv2.normalize(C4[1], None, SG[IV], SG[-IV], cv2.NORM_MINMAX)
