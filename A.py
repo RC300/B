@@ -82,10 +82,10 @@ TL = sorted(b for TC in CT if (b := cv2.minEnclosingCircle(TC))[1] > 30)
 AL = sorted(c for AC in CA if (c := cv2.minEnclosingCircle(AC))[1] > 10)
 BL = sorted(d for BC in CB if (d := cv2.minEnclosingCircle(BC))[1] > 10)
 VL = sorted(e for VC in CV if (e := cv2.minEnclosingCircle(VC))[1] > 10)
-LT = [((math.ceil(f[0][0]), math.ceil(f[0][1])), math.ceil(f[1])) for f in TL]
-LA = [((math.ceil(g[0][0]), math.ceil(g[0][1])), math.ceil(g[1])) for g in AL]
-LB = [((math.ceil(h[0][0]), math.ceil(h[0][1])), math.ceil(h[1])) for h in BL]
-LV = [((math.ceil(i[0][0]), math.ceil(i[0][1])), math.ceil(i[1])) for i in VL]
+LT = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in TL]
+LA = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in AL]
+LB = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in BL]
+LV = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in VL]
 RT = math.ceil((LT[1][0][0] - LT[0][0][0]) / 2)
 RA = math.ceil(RT / 3)
 RN = math.ceil(RA / 4)
