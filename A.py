@@ -71,26 +71,31 @@ I2 = cv2.bitwise_or(IB, IB, mask=M1) + cv2.bitwise_or(I0, I0, mask=M2)
 cv2.imwrite(args.output + 'X2.jpg', cv2.cvtColor(I2, cv2.COLOR_BGR2RGB))
 
 P1 = cv2.inRange(I2, (0, 0, 0), (255, 0, 0))
-P2 = cv2.inRange(I2, (255, 0, 255), (255, 0, 255))
-P3 = cv2.inRange(I2, (0, 0, 255), (0, 0, 255))
+P2 = cv2.inRange(I2, (255, 0, 0), (255, 0, 0))
+P3 = cv2.inRange(I2, (255, 0, 255), (255, 0, 255))
+P4 = cv2.inRange(I2, (0, 0, 255), (0, 0, 255))
 CT = cv2.findContours(P1, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
-CB = cv2.findContours(P2, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
-CV = cv2.findContours(P3, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+CA = cv2.findContours(P2, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+CB = cv2.findContours(P3, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+CV = cv2.findContours(P4, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+CR = cv2.findContours(M1, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
 TL = sorted(b for TC in CT if (b := cv2.minEnclosingCircle(TC))[1] > 30)
-BL = sorted(c for BC in CB if (c := cv2.minEnclosingCircle(BC))[1] > 10)
-VL = sorted(d for VC in CV if (d := cv2.minEnclosingCircle(VC))[1] > 10)
+AL = sorted(c for AC in CA if (c := cv2.minEnclosingCircle(AC))[1] > 10)
+BL = sorted(d for BC in CB if (d := cv2.minEnclosingCircle(BC))[1] > 10)
+VL = sorted(e for VC in CV if (e := cv2.minEnclosingCircle(VC))[1] > 10)
 LT = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in TL]
+LA = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in AL]
 LB = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in BL]
 LV = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in VL]
-RT = math.ceil((LT[1][0][0] - LT[0][0][0]) / 2)
+RT = math.ceil(max(f[0] + f[2] for RC in CR if (f := cv2.boundingRect(RC))) / 2)
 RA = math.ceil(RT / 3)
 RN = math.ceil(RA / 4)
 cv2.circle(I1, (LT[0][0][0], LT[0][0][1]), RT, (0, 205, 0), -1)
-cv2.circle(I1, (LT[0][0][0], LT[0][0][1]), RA, (255, 0, 0), -1)
-cv2.circle(I1, (LT[0][0][0], LT[0][0][1]), RN, (255, 255, 255), -1)
+cv2.circle(I1, (LA[0][0][0], LT[0][0][1]), RA, (255, 0, 0), -1)
+cv2.circle(I1, (LA[0][0][0], LT[0][0][1]), RN, (255, 255, 255), -1)
 cv2.circle(I1, (LT[1][0][0], LT[1][0][1]), RT, (0, 205, 0), -1)
-cv2.circle(I1, (LT[1][0][0], LT[1][0][1]), RA, (255, 0, 0), -1)
-cv2.circle(I1, (LT[1][0][0], LT[1][0][1]), RN, (255, 255, 255), -1)
+cv2.circle(I1, (LA[1][0][0], LT[1][0][1]), RA, (255, 0, 0), -1)
+cv2.circle(I1, (LA[1][0][0], LT[1][0][1]), RN, (255, 255, 255), -1)
 if LB: cv2.circle(I1, (LB[0][0][0], LB[0][0][1]), LB[0][1], (255, 0, 255), -1)
 if LV: cv2.circle(I1, (LV[0][0][0], LV[0][0][1]), LV[0][1], (0, 0, 255), -1)
 I3 = cv2.bitwise_or(I1, I1, mask=M1) + cv2.bitwise_or(IS, IS, mask=M2)
