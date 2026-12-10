@@ -78,10 +78,10 @@ CT = cv2.findContours(P1, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
 CA = cv2.findContours(P2, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
 CB = cv2.findContours(P3, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
 CV = cv2.findContours(P4, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
-TL = sorted(b for TC in CT if (b := cv2.minEnclosingCircle(TC))[1] > 10)
-AL = sorted(c for AC in CA if (c := cv2.minEnclosingCircle(AC))[1] > 10)
-BL = sorted(d for BC in CB if (d := cv2.minEnclosingCircle(BC))[1] > 10)
-VL = sorted(e for VC in CV if (e := cv2.minEnclosingCircle(VC))[1] > 10)
+TL = sorted(b for TC in CT if (b := cv2.minEnclosingCircle(TC))[1] > 20)
+AL = sorted(c for AC in CA if (c := cv2.minEnclosingCircle(AC))[1] > 20)
+BL = sorted(d for BC in CB if (d := cv2.minEnclosingCircle(BC))[1] > 20)
+VL = sorted(e for VC in CV if (e := cv2.minEnclosingCircle(VC))[1] > 20)
 LT = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in TL]
 LA = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in AL]
 LB = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in BL]
