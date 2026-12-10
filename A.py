@@ -87,7 +87,7 @@ LT = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in TL]
 LA = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in AL]
 LB = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in BL]
 LV = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in VL]
-XN = [f[0] + f[2] for RC in CR if (f := cv2.boundingRect(RC))]
+XN = (f[0] + f[2] for RC in CR if (f := cv2.boundingRect(RC)))
 RT = math.ceil(XN / 2)
 RA = math.ceil(RT / 3)
 RN = math.ceil(RA / 4)
