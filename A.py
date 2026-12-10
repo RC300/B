@@ -88,9 +88,9 @@ LA = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in AL]
 LB = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in BL]
 LV = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in VL]
 for RC in CR: x, y, w, h = cv2.boundingRect(RC)
-RT = math.ceil(w / 4)
 XN = math.ceil(x + (w / 4))
 ZN = math.ceil((x + w) - (w / 4))
+RT = math.ceil((XN - ZN) / 2)
 RA = math.ceil(RT / 3)
 RN = math.ceil(RA / 4)
 cv2.circle(I1, (XN, LT[0][0][1]), RT, (0, 205, 0), -1)
