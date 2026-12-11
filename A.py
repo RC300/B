@@ -70,6 +70,12 @@ IB = (GT.load_state_dict(torch.load(args.model + '2.lib')), GT(IA))[1]
 I2 = cv2.bitwise_or(IB, IB, mask=M1) + cv2.bitwise_or(I0, I0, mask=M2)
 cv2.imwrite(args.output + 'X2.jpg', cv2.cvtColor(I2, cv2.COLOR_BGR2RGB))
 
+CR = cv2.findContours(M1, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+for RC in CR: x, y, w, h = cv2.boundingRect(RC)
+cv2.rectangle(I1, (x, y), (x + w, y + h), (0, 0, 255), 2)
+M3 = cv2.inRange(I1, (0, 255, 0), (0, 255, 0))
+M4 = cv2.bitwise_not(M3)
+
 P1 = cv2.inRange(I2, (0, 0, 0), (255, 0, 0))
 P2 = cv2.inRange(I2, (255, 0, 0), (255, 0, 0))
 P3 = cv2.inRange(I2, (255, 0, 255), (255, 0, 255))
@@ -82,21 +88,22 @@ TL = sorted(b for TC in CT if (b := cv2.minEnclosingCircle(TC))[1] > 30)
 AL = sorted(c for AC in CA if (c := cv2.minEnclosingCircle(AC))[1] > 10)
 BL = sorted(d for BC in CB if (d := cv2.minEnclosingCircle(BC))[1] > 10)
 VL = sorted(e for VC in CV if (e := cv2.minEnclosingCircle(VC))[1] > 10)
-LT = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in TL + AL]
+LT = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in TL]
+LA = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in AL]
 LB = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in BL]
 LV = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in VL]
 RT = math.ceil((LT[1][0][0] - LT[0][0][0]) / 2)
 RA = math.ceil(RT / 3)
 RN = math.ceil(RA / 4)
 cv2.circle(I1, (LT[0][0][0], LT[0][0][1]), RT, (0, 205, 0), -1)
-cv2.circle(I1, (LT[2][0][0], LT[0][0][1]), RA, (255, 0, 0), -1)
-cv2.circle(I1, (LT[2][0][0], LT[0][0][1]), RN, (255, 255, 255), -1)
+cv2.circle(I1, (LA[0][0][0], LT[0][0][1]), RA, (255, 0, 0), -1)
+cv2.circle(I1, (LA[0][0][0], LT[0][0][1]), RN, (255, 255, 255), -1)
 cv2.circle(I1, (LT[1][0][0], LT[1][0][1]), RT, (0, 205, 0), -1)
-cv2.circle(I1, (LT[3][0][0], LT[1][0][1]), RA, (255, 0, 0), -1)
-cv2.circle(I1, (LT[3][0][0], LT[1][0][1]), RN, (255, 255, 255), -1)
+cv2.circle(I1, (LA[1][0][0], LT[1][0][1]), RA, (255, 0, 0), -1)
+cv2.circle(I1, (LA[1][0][0], LT[1][0][1]), RN, (255, 255, 255), -1)
 if LB: cv2.circle(I1, (LB[0][0][0], LB[0][0][1]), LB[0][1], (255, 0, 255), -1)
 if LV: cv2.circle(I1, (LV[0][0][0], LV[0][0][1]), LV[0][1], (0, 0, 255), -1)
-I3 = cv2.bitwise_or(I1, I1, mask=M1) + cv2.bitwise_or(IS, IS, mask=M2)
+I3 = cv2.bitwise_or(I1, I1, mask=M3) + cv2.bitwise_or(IS, IS, mask=M4)
 cv2.imwrite(args.output + 'X3.jpg', cv2.cvtColor(I3, cv2.COLOR_BGR2RGB))
 
 ID = (GT.load_state_dict(torch.load(args.model + '3.lib')), GT(I3))[1]
