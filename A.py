@@ -82,19 +82,18 @@ TL = sorted(b for TC in CT if (b := cv2.minEnclosingCircle(TC))[1] > 30)
 AL = sorted(c for AC in CA if (c := cv2.minEnclosingCircle(AC))[1] > 10)
 BL = sorted(d for BC in CB if (d := cv2.minEnclosingCircle(BC))[1] > 10)
 VL = sorted(e for VC in CV if (e := cv2.minEnclosingCircle(VC))[1] > 10)
-LT = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in TL]
-LA = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in AL]
+LT = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in TL + AL]
 LB = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in BL]
 LV = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in VL]
 RT = math.ceil((LT[1][0][0] - LT[0][0][0]) / 2)
 RA = math.ceil(RT / 3)
-RN = math.ceil(RA / 2)
+RN = math.ceil(RA / 4)
 cv2.circle(I1, (LT[0][0][0], LT[0][0][1]), RT, (0, 205, 0), -1)
-cv2.circle(I1, (LA[0][0][0], LT[0][0][1]), RA, (255, 0, 0), -1)
-cv2.circle(I1, (LA[0][0][0], LT[0][0][1]), RN, (255, 255, 255), -1)
+cv2.circle(I1, (LT[2][0][0], LT[0][0][1]), RA, (255, 0, 0), -1)
+cv2.circle(I1, (LT[2][0][0], LT[0][0][1]), RN, (255, 255, 255), -1)
 cv2.circle(I1, (LT[1][0][0], LT[1][0][1]), RT, (0, 205, 0), -1)
-cv2.circle(I1, (LA[1][0][0], LT[1][0][1]), RA, (255, 0, 0), -1)
-cv2.circle(I1, (LA[1][0][0], LT[1][0][1]), RN, (255, 255, 255), -1)
+cv2.circle(I1, (LT[3][0][0], LT[1][0][1]), RA, (255, 0, 0), -1)
+cv2.circle(I1, (LT[3][0][0], LT[1][0][1]), RN, (255, 255, 255), -1)
 if LB: cv2.circle(I1, (LB[0][0][0], LB[0][0][1]), LB[0][1], (255, 0, 255), -1)
 if LV: cv2.circle(I1, (LV[0][0][0], LV[0][0][1]), LV[0][1], (0, 0, 255), -1)
 I3 = cv2.bitwise_or(I1, I1, mask=M1) + cv2.bitwise_or(IS, IS, mask=M2)
