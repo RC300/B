@@ -86,7 +86,7 @@ LT = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in TL]
 LA = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in AL]
 LB = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in BL]
 LV = [((math.ceil(x), math.ceil(y)), math.ceil(z)) for (x, y), z in VL]
-RT = math.ceil((LT[1][0][0] - LT[0][0][0]) / 2)
+RT = math.ceil((LT[-1][0][0] - LT[0][0][0]) / 2) or LT[0][1]
 RA = math.ceil(RT / 3)
 RN = math.ceil(RA / 4)
 for x in range(len(LT)): cv2.circle(I1, LT[x][0], RT, (0, 205, 0), -1)
