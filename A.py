@@ -44,11 +44,12 @@ class Network(torch.nn.Module):
         T1 = self.model(TS) * 0.5 + 0.5
         T2 = self.model(TF) * 0.5 + 0.5
         T2 = torch.flip(T2, [2])
+        T1 = T1[:, 0:NI.shape[0], 0:NI.shape[1]]
+        T2 = T2[:, 0:NI.shape[0], 0:NI.shape[1]]
         TN = torch.maximum(T1, T2)
         TI = TN.mul(255).round().to(torch.uint8)
         NT = TI.permute(1, 2, 0).numpy()
-        NC = NT[0:NI.shape[0], 0:NI.shape[1]]
-        return cv2.resize(NC, (I0.shape[1], I0.shape[0]), interpolation=cv2.INTER_CUBIC)
+        return cv2.resize(NT, (I0.shape[1], I0.shape[0]), interpolation=cv2.INTER_CUBIC)
 
 class ResBlock(torch.nn.Module):
 
