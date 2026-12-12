@@ -43,7 +43,8 @@ class Network(torch.nn.Module):
         TF = torch.flip(TS, [2])
         T1 = self.model(TS) * 0.5 + 0.5
         T2 = self.model(TF) * 0.5 + 0.5
-        TN = ((T1 + T2) * 0.5).clamp(0.0, 1.0)
+        T2 = torch.flip(T2, [1])
+        TN = (T1 + T2) * 0.5
         TI = TN.mul(255).round().to(torch.uint8)
         NT = TI.permute(1, 2, 0).numpy()
         NC = NT[0:NI.shape[0], 0:NI.shape[1]]
